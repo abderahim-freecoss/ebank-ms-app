@@ -1,7 +1,6 @@
 package net.farahi.customerservice.controllers;
 
 import net.farahi.customerservice.entities.Customer;
-import net.farahi.customerservice.repository.CustomerRepository;
 import net.farahi.customerservice.service.CustomerService;
 import org.springframework.web.bind.annotation.*;
 
@@ -11,8 +10,8 @@ import java.util.List;
 public class CustomerRestController {
     private CustomerService customerService;
 
-    public CustomerService getCustomerService() {
-        return customerService;
+    public CustomerRestController(CustomerService customerService) {
+        this.customerService = customerService;
     }
 
 
