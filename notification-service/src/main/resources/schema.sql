@@ -1,0 +1,2 @@
+CREATE TABLE IF NOT EXISTS bank_notification (id UUID PRIMARY KEY, subject VARCHAR(160) NOT NULL, reference VARCHAR(40) NOT NULL, decision VARCHAR(16) NOT NULL, message VARCHAR(1000) NOT NULL, created_at TIMESTAMP WITH TIME ZONE NOT NULL, read_at TIMESTAMP WITH TIME ZONE, CONSTRAINT uq_notification_decision UNIQUE(reference,decision));
+CREATE INDEX IF NOT EXISTS idx_notification_owner_date ON bank_notification(subject, created_at DESC);

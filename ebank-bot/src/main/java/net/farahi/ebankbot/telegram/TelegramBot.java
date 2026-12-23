@@ -1,18 +1,15 @@
 package net.farahi.ebankbot.telegram;
 
-import jakarta.annotation.PostConstruct;
 import net.farahi.ebankbot.agents.EbankAIAgent;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 import org.telegram.telegrambots.bots.TelegramLongPollingBot;
-import org.telegram.telegrambots.meta.TelegramBotsApi;
 import org.telegram.telegrambots.meta.api.methods.ActionType;
 import org.telegram.telegrambots.meta.api.methods.send.SendChatAction;
 import org.telegram.telegrambots.meta.api.methods.send.SendMessage;
 import org.telegram.telegrambots.meta.api.objects.Update;
 import org.telegram.telegrambots.meta.exceptions.TelegramApiException;
-import org.telegram.telegrambots.updatesreceivers.DefaultBotSession;
 
 @Component
 @ConditionalOnProperty(name = "telegram.enabled", havingValue = "true")
@@ -25,18 +22,11 @@ public class TelegramBot extends TelegramLongPollingBot {
 
     private final EbankAIAgent aiAgent;
 
-    public TelegramBot(EbankAIAgent aiAgent) {
-        this.aiAgent = aiAgent;
-    }
+    private final TelegramCreditCommands creditCommands;
 
-    @PostConstruct
-    public void registerTelegramBot() {
-        try {
-            TelegramBotsApi api = new TelegramBotsApi(DefaultBotSession.class);
-            api.registerBot(this);
-        } catch (TelegramApiException e) {
-            throw new IllegalStateException("Unable to register Telegram bot", e);
-        }
+    public TelegramBot(EbankAIAgent aiAgent, TelegramCreditCommands creditCommands) {
+        this.aiAgent = aiAgent;
+        this.creditCommands = creditCommands;
     }
 
     @Override
@@ -62,6 +52,15 @@ public class TelegramBot extends TelegramLongPollingBot {
 
         long chatId = update.getMessage().getChatId();
         try {
+            if (update.getMessage().getChat().isUserChat() && update.getMessage().getFrom() != null) {
+                var credit = creditCommands.handle(update.getMessage().getFrom(), messageText, update.getUpdateId());
+                if (credit.isPresent()) {
+                    sendTextMessage(chatId, credit.get());
+                    return;
+                }
+            } else if (messageText.startsWith("/")) {
+                return;
+            }
             sendTypingQuestion(chatId);
             String answer = aiAgent.chat(messageText);
             sendTextMessage(chatId, answer == null ? "Je ne sais pas" : answer);

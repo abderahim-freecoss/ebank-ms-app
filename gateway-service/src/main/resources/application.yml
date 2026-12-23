@@ -3,6 +3,19 @@ spring:
     gateway:
       server:
         webflux:
+          routes:
+            - id: credit-service
+              uri: ${EBANK_CREDIT_SERVICE_URL:http://localhost:8061}
+              predicates:
+                - Path=/api/credit/**,/api/credit-applications,/api/credit-applications/**
+            - id: telegram-link
+              uri: ${EBANK_BOT_SERVICE_URL:http://localhost:8058}
+              predicates:
+                - Path=/api/telegram/**
+            - id: notification-service
+              uri: ${EBANK_NOTIFICATION_SERVICE_URL:http://localhost:8062}
+              predicates:
+                - Path=/api/notifications/**
           globalcors:
             cors-configurations:
               '[/**]':

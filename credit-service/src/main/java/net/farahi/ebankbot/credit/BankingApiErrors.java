@@ -1,11 +1,10 @@
 package net.farahi.ebankbot.credit;
-import net.farahi.ebankbot.notification.NotificationController;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ProblemDetail;
 import org.springframework.security.access.AccessDeniedException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
-@RestControllerAdvice(basePackageClasses = {CreditController.class, NotificationController.class})
+@RestControllerAdvice(basePackageClasses = CreditController.class)
 public class BankingApiErrors {
     @ExceptionHandler(IllegalArgumentException.class)
     ProblemDetail badRequest(IllegalArgumentException exception) {
@@ -17,6 +16,6 @@ public class BankingApiErrors {
     }
     @ExceptionHandler(AccessDeniedException.class)
     ProblemDetail forbidden(AccessDeniedException exception) {
-        return ProblemDetail.forStatusAndDetail(HttpStatus.FORBIDDEN, "Accès interdit.");
+        return ProblemDetail.forStatusAndDetail(HttpStatus.FORBIDDEN, "AccÃ¨s interdit.");
     }
 }

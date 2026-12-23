@@ -19,9 +19,8 @@ public class NotificationService {
     private final ConcurrentHashMap<String, CopyOnWriteArrayList<SseEmitter>> listeners = new ConcurrentHashMap<>();
     public NotificationService(JdbcTemplate jdbc) { this.jdbc = jdbc; }
 
-    public void decision(String subject, String reference, String decision) {
+    public void decision(UUID id, String subject, String reference, String decision) {
         String message = "Votre demande " + reference + " a été " + ("ACCEPTED".equals(decision) ? "acceptée." : "refusée.");
-        UUID id = UUID.randomUUID();
         try {
             jdbc.update("INSERT INTO bank_notification(id,subject,reference,decision,message,created_at) VALUES(?,?,?,?,?,?)",
                     id, subject, reference, decision, message, OffsetDateTime.now(ZoneOffset.UTC));
