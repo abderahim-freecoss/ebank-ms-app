@@ -3,6 +3,7 @@ package net.farahi.ebankbot.telegram;
 import jakarta.annotation.PostConstruct;
 import net.farahi.ebankbot.agents.EbankAIAgent;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 import org.telegram.telegrambots.bots.TelegramLongPollingBot;
 import org.telegram.telegrambots.meta.TelegramBotsApi;
@@ -14,9 +15,13 @@ import org.telegram.telegrambots.meta.exceptions.TelegramApiException;
 import org.telegram.telegrambots.updatesreceivers.DefaultBotSession;
 
 @Component
+@ConditionalOnProperty(name = "telegram.enabled", havingValue = "true")
 public class TelegramBot extends TelegramLongPollingBot {
     @Value("${telegram.token}")
     private String telegramBotToken;
+
+    @Value("${telegram.username}")
+    private String telegramBotUsername;
 
     private final EbankAIAgent aiAgent;
 
@@ -36,7 +41,7 @@ public class TelegramBot extends TelegramLongPollingBot {
 
     @Override
     public String getBotUsername() {
-        return "springproject45bot";
+        return telegramBotUsername;
     }
 
     @Override
