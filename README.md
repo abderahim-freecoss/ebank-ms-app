@@ -1,14 +1,40 @@
 # E-Bank — Systèmes distribués
 
-Projet d'Abderahim Farahi. L'application regroupe les services Spring de gestion des clients et des comptes, la découverte Eureka, la passerelle et une interface Angular.
+Application d'Abderahim Farahi. La partie initiale couvre les clients et les comptes, Eureka, la passerelle, Angular et l’assistant Spring AI. Le travail complémentaire ajoute les demandes de crédit, leur suivi par le conseiller et les notifications.
 
-## Démonstration de la partie 2
+## Démarrage local
 
-Le module `ebank-bot` expose la simulation et le PDF de crédit, le suivi des demandes et les notifications. Les API utilisent les rôles `CLIENT` et `CONSEILLER` du realm `ebank`.
+Prérequis : Java 21, Node.js 24.15 ou supérieur sur la branche 24, Docker et Docker Compose.
 
-1. Copier `.env.example` vers `.env` et définir un mot de passe local pour `KC_ADMIN_PASSWORD`.
-2. Démarrer Keycloak avec `docker compose -f compose.dev.yaml up -d`.
-3. Dans Keycloak, créer les comptes fictifs de démonstration et leur attribuer les rôles correspondants.
-4. Pour le lancement des modules Spring hors Docker, transmettre les variables nécessaires à leurs processus. Maven exige Java 21.
+1. Copier `.env.example` vers `.env`. Renseigner `KC_ADMIN_PASSWORD` et définir une valeur privée commune d’au moins 32 caractères pour `EBANK_MCP_SHARED_SECRET`. Le taux illustratif est de 4,5 % en MAD.
+2. Lancer `docker compose -f compose.dev.yaml up -d` pour démarrer Keycloak et Kafka. Keycloak importe le realm `ebank` sur le port 8181. Kafka écoute sur 9092 et utilise le topic `ebank.credit.events`.
+3. Dans la console Keycloak, créer trois utilisateurs fictifs : `client.demo` et `client.autre` avec le rôle `CLIENT`, puis `conseiller.demo` avec le rôle `CONSEILLER`. Attribuer un mot de passe de démonstration propre à chaque utilisateur.
+4. Charger les variables de `.env` dans l’environnement des processus Spring. Docker Compose lit ce fichier automatiquement pour ses conteneurs, mais Maven ne le lit pas. Lancer `./mvnw spring-boot:run` dans des terminaux séparés depuis `discovery-service`, `customer-service`, `ebank-service`, `credit-service`, `notification-service`, `ebank-bot` et `gateway-service`. Sous Windows, utiliser `mvnw.cmd`. Le crédit et les notifications démarrent sur 8061 et 8062 et possèdent chacun leur base H2 de démonstration.
+5. Dans `angular-front`, lancer `npm ci` puis `npm start`. Ouvrir http://localhost:4200. La Gateway écoute sur 9999.
+6. Pour Telegram, renseigner `TELEGRAM_TOKEN` et activer `TELEGRAM_ENABLED=true` sur le processus du bot. `GROQ_API_KEY` sert au chat IA. Le dépôt et le suivi de crédit par commandes dédiées passent directement par MCP.
 
-Le taux de 4,5 % dans l'exemple est une valeur de démonstration. Pour activer Telegram, définir `TELEGRAM_ENABLED=true` et fournir `TELEGRAM_TOKEN` par variable d'environnement. L'assistant utilise `GROQ_API_KEY`.
+## Architecture du travail complémentaire
+
+```mermaid
+flowchart LR
+    Angular -->|Connexion OIDC| Keycloak
+    Angular -->|API avec JWT| Gateway
+    Gateway --> Credit[Service crédit]
+    Gateway --> Notifications[Service notifications]
+    Gateway -->|Association authentifiée| Bot[Service assistant Telegram]
+    Telegram -->|Code puis confirmation en privé| Bot
+    Bot -->|Dépôt et suivi via MCP| Credit
+    Credit --> CreditDB[(Base crédit et outbox)]
+    Credit -->|Après validation en base, clé référence| Kafka
+    Kafka -->|Événement de décision| Notifications
+    Notifications --> NotificationDB[(Base notifications, ID unique)]
+```
+
+## Scénarios à présenter
+
+1. Avec `client.demo`, faire une demande depuis **Mes crédits** et noter sa référence.
+2. Dans l’onglet **Telegram**, générer un code et envoyer `/link CODE` en privé. Envoyer `/credit 12000 36`, puis `/confirmer_credit`. Vérifier que les deux références apparaissent dans le même espace client. Faire un second essai avec `/annuler_credit` avant de confirmer et vérifier que la liste reste identique.
+3. Avec `conseiller.demo`, filtrer sur la date de dépôt, retrouver les deux canaux et vérifier les compteurs et le délai moyen. Décider avec un motif.
+4. Vérifier qu’un autre client ne peut pas consulter la référence et qu’un client ne peut ni accéder à l’API conseiller ni prendre une décision.
+5. Arrêter `notification-service` avant une décision. Redémarrer le service et vérifier qu’une notification apparaît dans Angular. Rejouer le même message Kafka avec le même identifiant d’événement et vérifier que la liste ne comporte qu’une notification pour cet événement.
+6. Présenter l’extension avec `/suivi REFERENCE` dans Telegram. Vérifier une référence appartenant au compte lié, puis une référence appartenant à un autre client.
