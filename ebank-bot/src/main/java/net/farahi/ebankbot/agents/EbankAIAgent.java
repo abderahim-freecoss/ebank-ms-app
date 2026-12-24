@@ -5,6 +5,7 @@ import org.springframework.ai.chat.client.advisor.MessageChatMemoryAdvisor;
 import org.springframework.ai.chat.memory.ChatMemory;
 import org.springframework.ai.tool.ToolCallbackProvider;
 import org.springframework.stereotype.Service;
+import org.springframework.beans.factory.ObjectProvider;
 import org.springframework.ai.chat.prompt.Prompt;
 import reactor.core.publisher.Flux;
 
@@ -12,7 +13,8 @@ import reactor.core.publisher.Flux;
 public class EbankAIAgent {
     private final ChatClient chatClient;
 
-    public EbankAIAgent(ChatClient.Builder chatClient, ChatMemory chatMemory, ToolCallbackProvider tools) {
+    public EbankAIAgent(ChatClient.Builder chatClient, ChatMemory chatMemory, ObjectProvider<ToolCallbackProvider> tools) {
+        tools.orderedStream().forEach(chatClient::defaultToolCallbacks);
         this.chatClient = chatClient
                 .defaultSystem("""
                         Vous un assistant qui se charge de répondre aux question
@@ -20,7 +22,7 @@ public class EbankAIAgent {
                         Si aucun contexte n'est fourni, répond avec JE NE SAIS PAS
                         """)
                 .defaultAdvisors(MessageChatMemoryAdvisor.builder(chatMemory).build())
-                .defaultToolCallbacks(tools)
+
                 .build();
     }
 

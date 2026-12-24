@@ -14,10 +14,10 @@ import tools.jackson.databind.ObjectMapper;
 @Component
 public class CreditEvents {
     private final JdbcTemplate jdbc;
-    private final KafkaTemplate<String, String> kafka;
+    private final KafkaTemplate<Object, Object> kafka;
     private final ObjectMapper json;
 
-    public CreditEvents(JdbcTemplate jdbc, KafkaTemplate<String, String> kafka, ObjectMapper json) {
+    public CreditEvents(JdbcTemplate jdbc, KafkaTemplate<Object, Object> kafka, ObjectMapper json) {
         this.jdbc = jdbc;
         this.kafka = kafka;
         this.json = json;
