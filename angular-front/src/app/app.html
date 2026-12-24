@@ -37,6 +37,19 @@
     </div>
   </div>
 </nav>
+<nav aria-label="Espace crédit">
+  @if (auth.isClient()) {
+    <a routerLink="/credit">Mes crédits</a>
+    <a routerLink="/notifications">Notifications</a>
+    <a routerLink="/telegram">Telegram</a>
+  }
+  @if (auth.isAdvisor()) { <a routerLink="/advisor">Espace conseiller</a> }
+  @if (auth.authenticated()) {
+    <button type="button" (click)="auth.logout()">Déconnexion</button>
+  } @else {
+    <button type="button" (click)="auth.login()">Connexion</button>
+  }
+</nav>
 <router-outlet>
 
 </router-outlet>
