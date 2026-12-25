@@ -16,6 +16,6 @@ public class BankingApiErrors {
     }
     @ExceptionHandler(AccessDeniedException.class)
     ProblemDetail forbidden(AccessDeniedException exception) {
-        return ProblemDetail.forStatusAndDetail(HttpStatus.FORBIDDEN, "AccÃ¨s interdit.");
+        return ProblemDetail.forStatusAndDetail(HttpStatus.FORBIDDEN, "Accès interdit.");
     }
 }
