@@ -38,3 +38,11 @@ flowchart LR
 4. Vérifier qu’un autre client ne peut pas consulter la référence et qu’un client ne peut ni accéder à l’API conseiller ni prendre une décision.
 5. Arrêter `notification-service` avant une décision. Redémarrer le service et vérifier qu’une notification apparaît dans Angular. Rejouer le même message Kafka avec le même identifiant d’événement et vérifier que la liste ne comporte qu’une notification pour cet événement.
 6. Présenter l’extension avec `/suivi REFERENCE` dans Telegram. Vérifier une référence appartenant au compte lié, puis une référence appartenant à un autre client.
+
+## Captures de la démonstration
+
+Captures prises dans Angular avec des comptes Keycloak fictifs, sur les données du scénario de validation.
+
+- [Demandes de crédit côté client](docs/screenshots/credit-client.png)
+- [Tableau de bord conseiller](docs/screenshots/tableau-conseiller.png)
+- [Notification de décision](docs/screenshots/notification-client.png)
