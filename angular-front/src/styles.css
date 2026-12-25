@@ -2,6 +2,7 @@
 @import "bootstrap/dist/css/bootstrap.min.css";
 @import "bootstrap-icons/font/bootstrap-icons.min.css";
 
+/* Styles communs aux écrans de crédit et de notifications. */
 :where(app-credit, app-advisor, app-notifications) {
   color-scheme: light;
   --canvas: #f3f6f5;
