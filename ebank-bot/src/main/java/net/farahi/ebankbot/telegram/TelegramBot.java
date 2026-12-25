@@ -1,10 +1,15 @@
 package net.farahi.ebankbot.telegram;
 
+import jakarta.annotation.PostConstruct;
+import jakarta.annotation.PreDestroy;
 import net.farahi.ebankbot.agents.EbankAIAgent;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.stereotype.Component;
 import org.telegram.telegrambots.bots.TelegramLongPollingBot;
+import org.telegram.telegrambots.meta.TelegramBotsApi;
+import org.telegram.telegrambots.meta.generics.BotSession;
+import org.telegram.telegrambots.updatesreceivers.DefaultBotSession;
 import org.telegram.telegrambots.meta.api.methods.ActionType;
 import org.telegram.telegrambots.meta.api.methods.send.SendChatAction;
 import org.telegram.telegrambots.meta.api.methods.send.SendMessage;
@@ -27,6 +32,18 @@ public class TelegramBot extends TelegramLongPollingBot {
     public TelegramBot(EbankAIAgent aiAgent, TelegramCreditCommands creditCommands) {
         this.aiAgent = aiAgent;
         this.creditCommands = creditCommands;
+    }
+
+    private BotSession session;
+
+    @PostConstruct
+    void startPolling() throws TelegramApiException {
+        session = new TelegramBotsApi(DefaultBotSession.class).registerBot(this);
+    }
+
+    @PreDestroy
+    void stopPolling() {
+        if (session != null) session.stop();
     }
 
     @Override
